@@ -23,13 +23,33 @@
       return '<li class="' + (s.id === activeId ? "active" : "") + '"><a href="#/' + s.id + '">' +
         label + '<span class="chev">›</span></a></li>';
     }).join("");
-    return '<nav class="menu"><div class="menu-head">' + esc(data.title) + "</div><ol>" + items + "</ol></nav>";
+    return '<nav class="menu"><a class="menu-head" href="#/">' + esc(data.title) + "</a><ol>" + items + "</ol></nav>";
   }
 
   function renderHome() {
     document.title = "BARK - Protokół treningowy";
-    app.innerHTML = '<div class="home">' + menu(null) +
-      '<p class="install-tip">Dodaj do ekranu głównego, aby korzystać jak z aplikacji, także offline.</p></div>';
+    var cards = ready.map(function (s) {
+      return '<a class="card" href="#/' + s.id + '"><span class="card-img"><img src="' + img(s.id, "usg") +
+        '" alt="" loading="lazy"></span><span class="card-txt"><b>' + s.id + ".</b> " + esc(s.title) +
+        '<small>' + esc(s.axis) + "</small></span></a>";
+    }).join("");
+    app.innerHTML =
+      '<div class="layout home-layout">' +
+        '<div class="desk-only side">' + menu(null) + "</div>" +
+        '<main class="landing">' +
+          '<header class="hero">' +
+            '<div class="hero-txt">' +
+              '<p class="kicker">Protokół treningowy</p>' +
+              "<h1>USG barku</h1>" +
+              "<p>" + ready.length + " projekcji krok po kroku. Przy każdej: pozycja pacjenta, ułożenie głowicy, obraz USG z legendą i opis badania.</p>" +
+              '<a class="cta" href="#/1">Zacznij od 1. projekcji ›</a>' +
+            "</div>" +
+            '<a class="hero-img" href="#/1"><img src="' + img(1, "usg") + '" alt="Obraz USG: bruzda międzyguzkowa w osi krótkiej"></a>' +
+          "</header>" +
+          '<section class="cards">' + cards + "</section>" +
+          '<p class="install-tip">Na telefonie dodaj do ekranu głównego, aby korzystać jak z aplikacji, także offline.</p>' +
+        "</main>" +
+      "</div>";
   }
 
   function videoBlock(s) {
