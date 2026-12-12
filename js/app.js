@@ -91,20 +91,20 @@
             "</div></div>" +
           '<article class="section tab-' + tab + '">' +
             '<h1 class="section-title" style="margin:0;font-weight:400"><b>' + s.id + ".</b> " + esc(s.title) + "</h1>" +
-            '<div class="usg"><div class="axis">' + esc(s.axis) + '</div>' +
-              '<button class="usg-img" data-zoom="' + img(s.id, "usg") + '"><img src="' + img(s.id, "usg") +
-              '" alt="Obraz USG: ' + esc(s.title) + '"><span class="zoom-badge">POWIĘKSZ</span></button></div>' +
-            '<div class="photos">' +
-              '<button data-zoom="' + img(s.id, "glowica") + '"><img src="' + img(s.id, "glowica") + '" alt="Ułożenie głowicy" loading="lazy"></button>' +
-              '<button data-zoom="' + img(s.id, "badajacy") + '"><img src="' + img(s.id, "badajacy") + '" alt="Badający" loading="lazy"></button>' +
-            "</div>" +
+            '<section class="panel imgpanel"><div class="panel-head">OBRAZ USG <span>' + esc(s.axis) + "</span></div>" +
+              '<div class="imgbody">' +
+                '<div class="usg"><button class="usg-img" data-zoom="' + img(s.id, "usg") + '"><img src="' + img(s.id, "usg") +
+                '" alt="Obraz USG: ' + esc(s.title) + '"><span class="zoom-badge">POWIĘKSZ</span></button></div>' +
+                '<div class="photos">' +
+                  '<button data-zoom="' + img(s.id, "glowica") + '"><img src="' + img(s.id, "glowica") + '" alt="Ułożenie głowicy" loading="lazy"></button>' +
+                  '<button data-zoom="' + img(s.id, "badajacy") + '"><img src="' + img(s.id, "badajacy") + '" alt="Badający" loading="lazy"></button>' +
+                "</div>" +
+              "</div></section>" +
             '<section class="panel legend-panel"><div class="panel-body legend">' + paras(s.legend) + "</div></section>" +
             '<section class="panel patient"><div class="panel-head">PW PACJENTA:</div><div class="panel-body">' + paras(s.patient) + "</div></section>" +
             '<section class="panel exam"><div class="panel-head">BADANIE:</div><div class="panel-body">' + paras(s.exam) + "</div></section>" +
             '<section class="panel rec"><div class="panel-head">NAGRANIE <span>' + s.id + ". " + esc(s.title) + '</span></div>' +
               '<div class="video">' + videoBlock(s) + "</div></section>" +
-            '<div class="desk-pager">' + (prev ? '<a href="#/' + prev.id + '">‹ Poprzednia</a>' : "") +
-              (next ? '<a href="#/' + next.id + '">Następna ›</a>' : "") + "</div>" +
           "</article>" +
           '<nav class="pager">' + prevLink + nextLink + "</nav>" +
         "</main>" +
