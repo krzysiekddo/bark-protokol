@@ -1,5 +1,5 @@
 // Zmień wersję po każdej aktualizacji treści, żeby telefony pobrały nowe pliki.
-const CACHE = "bark-v1";
+const CACHE = "bark-v2";
 const FILES = [
   "./",
   "index.html",

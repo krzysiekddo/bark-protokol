@@ -4,6 +4,7 @@
   var all = data.sections;
   var ready = all.filter(function (s) { return !s.placeholder; });
   var app = document.getElementById("app");
+  var tab = "legend";
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
@@ -63,7 +64,12 @@
           '<header class="topbar"><a class="back" href="#/" aria-label="Menu">☰</a>' +
             '<span class="brand">BARK · PROTOKÓŁ</span><span class="count">' + s.id + " / " + ready.length + "</span></header>" +
           '<div class="progress">' + progress + "</div>" +
-          '<article class="section">' +
+          '<div class="tabs"><h1><b>' + s.id + ".</b> " + esc(s.title) + "</h1>" +
+            '<div role="tablist" aria-label="Widok sekcji">' +
+              '<button role="tab" data-tab="legend" aria-selected="' + (tab === "legend") + '">Legenda</button>' +
+              '<button role="tab" data-tab="rec" aria-selected="' + (tab === "rec") + '">Nagranie</button>' +
+            "</div></div>" +
+          '<article class="section tab-' + tab + '">' +
             '<h1 class="section-title" style="margin:0;font-weight:400"><b>' + s.id + ".</b> " + esc(s.title) + "</h1>" +
             '<div class="usg"><div class="axis">' + esc(s.axis) + '</div>' +
               '<button class="usg-img" data-zoom="' + img(s.id, "usg") + '"><img src="' + img(s.id, "usg") +
@@ -117,6 +123,16 @@
   var lbImg = lb.querySelector("img");
   var lastTap = 0;
   app.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-tab]");
+    if (t) {
+      tab = t.getAttribute("data-tab");
+      var art = app.querySelector(".section");
+      art.className = "section tab-" + tab;
+      app.querySelectorAll("[data-tab]").forEach(function (x) {
+        x.setAttribute("aria-selected", x === t ? "true" : "false");
+      });
+      return;
+    }
     var b = e.target.closest("[data-zoom]");
     if (!b) return;
     lbImg.src = b.getAttribute("data-zoom");
