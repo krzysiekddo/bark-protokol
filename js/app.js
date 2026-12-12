@@ -1,0 +1,142 @@
+(function () {
+  "use strict";
+  var data = window.BARK;
+  var all = data.sections;
+  var ready = all.filter(function (s) { return !s.placeholder; });
+  var app = document.getElementById("app");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function paras(list) { return list.map(function (p) { return "<p>" + p + "</p>"; }).join(""); }
+  function img(n, kind) { return "img/" + n + "-" + kind + ".jpg"; }
+
+  function menu(activeId) {
+    var items = all.map(function (s) {
+      var label = s.id + ". " + esc(s.title);
+      if (s.placeholder) {
+        return '<li class="soon"><span>' + label + "<em>wkrótce</em></span></li>";
+      }
+      return '<li class="' + (s.id === activeId ? "active" : "") + '"><a href="#/' + s.id + '">' +
+        label + '<span class="chev">›</span></a></li>';
+    }).join("");
+    return '<nav class="menu"><div class="menu-head">' + esc(data.title) + "</div><ol>" + items + "</ol></nav>";
+  }
+
+  function renderHome() {
+    document.title = "BARK - Protokół treningowy";
+    app.innerHTML = '<div class="home">' + menu(null) +
+      '<p class="install-tip">Dodaj do ekranu głównego, aby korzystać jak z aplikacji, także offline.</p></div>';
+  }
+
+  function videoBlock(s) {
+    var v = s.video;
+    if (v && v.indexOf("youtube:") === 0) {
+      return '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(v.slice(8)) +
+        '?rel=0&playsinline=1" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="Nagranie"></iframe>';
+    }
+    if (v) {
+      return '<video src="' + esc(v) + '" poster="' + img(s.id, "nagranie") + '" controls playsinline preload="none"></video>';
+    }
+    return '<button data-zoom="' + img(s.id, "nagranie") + '"><img src="' + img(s.id, "nagranie") +
+      '" alt="Kadr z nagrania" loading="lazy"></button><span class="soon">Nagranie wkrótce</span>';
+  }
+
+  function renderSection(s) {
+    var idx = ready.indexOf(s);
+    var prev = ready[idx - 1], next = ready[idx + 1];
+    document.title = s.id + ". " + s.title + " · BARK";
+
+    var progress = ready.map(function (r) {
+      return '<a href="#/' + r.id + '" class="' + (r.id <= s.id ? "on" : "") + '" aria-label="Sekcja ' + r.id + '"></a>';
+    }).join("");
+
+    var prevLink = prev ? '<a class="prev" href="#/' + prev.id + '">‹ Poprzednia</a>' : '<a class="prev" href="#/">☰ Menu</a>';
+    var nextLink = next ? '<a class="next" href="#/' + next.id + '">Następna ›</a>' : '<span class="disabled">Koniec</span>';
+
+    app.innerHTML =
+      '<div class="layout">' +
+        '<div class="desk-only">' + menu(s.id) + "</div>" +
+        "<main>" +
+          '<header class="topbar"><a class="back" href="#/" aria-label="Menu">☰</a>' +
+            '<span class="brand">BARK · PROTOKÓŁ</span><span class="count">' + s.id + " / " + ready.length + "</span></header>" +
+          '<div class="progress">' + progress + "</div>" +
+          '<article class="section">' +
+            '<h1 class="section-title" style="margin:0;font-weight:400"><b>' + s.id + ".</b> " + esc(s.title) + "</h1>" +
+            '<div class="usg"><div class="axis">' + esc(s.axis) + '</div>' +
+              '<button class="usg-img" data-zoom="' + img(s.id, "usg") + '"><img src="' + img(s.id, "usg") +
+              '" alt="Obraz USG: ' + esc(s.title) + '"><span class="zoom-badge">POWIĘKSZ</span></button></div>' +
+            '<div class="photos">' +
+              '<button data-zoom="' + img(s.id, "glowica") + '"><img src="' + img(s.id, "glowica") + '" alt="Ułożenie głowicy" loading="lazy"></button>' +
+              '<button data-zoom="' + img(s.id, "badajacy") + '"><img src="' + img(s.id, "badajacy") + '" alt="Badający" loading="lazy"></button>' +
+            "</div>" +
+            '<section class="panel legend-panel"><div class="panel-body legend">' + paras(s.legend) + "</div></section>" +
+            '<section class="panel patient"><div class="panel-head">PW PACJENTA:</div><div class="panel-body">' + paras(s.patient) + "</div></section>" +
+            '<section class="panel exam"><div class="panel-head">BADANIE:</div><div class="panel-body">' + paras(s.exam) + "</div></section>" +
+            '<section class="panel rec"><div class="panel-head">NAGRANIE <span>' + s.id + ". " + esc(s.title) + '</span></div>' +
+              '<div class="video">' + videoBlock(s) + "</div></section>" +
+            '<div class="desk-pager">' + (prev ? '<a href="#/' + prev.id + '">‹ Poprzednia</a>' : "") +
+              (next ? '<a href="#/' + next.id + '">Następna ›</a>' : "") + "</div>" +
+          "</article>" +
+          '<nav class="pager">' + prevLink + nextLink + "</nav>" +
+        "</main>" +
+      "</div>";
+  }
+
+  function route() {
+    var m = location.hash.match(/^#\/(\d+)/);
+    var s = m && ready.filter(function (x) { return x.id === +m[1]; })[0];
+    if (s) renderSection(s); else renderHome();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  route();
+
+  // Przesuwanie palcem między sekcjami
+  var sx = 0, sy = 0, st = 0;
+  document.addEventListener("touchstart", function (e) {
+    if (!lb.hidden || e.touches.length > 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!lb.hidden || !sx) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    sx = 0;
+    if (Date.now() - st > 600 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    var m = location.hash.match(/^#\/(\d+)/);
+    if (!m) return;
+    var i = ready.findIndex(function (x) { return x.id === +m[1]; });
+    var t = ready[i + (dx < 0 ? 1 : -1)];
+    if (t) location.hash = "#/" + t.id;
+  }, { passive: true });
+
+  // Podgląd zdjęć na pełnym ekranie
+  var lb = document.getElementById("lightbox");
+  var lbImg = lb.querySelector("img");
+  var lastTap = 0;
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-zoom]");
+    if (!b) return;
+    lbImg.src = b.getAttribute("data-zoom");
+    lb.classList.remove("zoomed");
+    lb.hidden = false;
+    document.body.style.overflow = "hidden";
+  });
+  function closeLb() { lb.hidden = true; document.body.style.overflow = ""; }
+  lb.querySelector(".lightbox-close").addEventListener("click", closeLb);
+  lb.addEventListener("click", function (e) {
+    if (e.target.closest(".lightbox-close")) return;
+    var now = Date.now();
+    if (now - lastTap < 320) lb.classList.toggle("zoomed");
+    lastTap = now;
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !lb.hidden) closeLb();
+  });
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+})();
