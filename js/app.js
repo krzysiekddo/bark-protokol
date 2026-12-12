@@ -94,7 +94,7 @@
             '<section class="panel imgpanel"><div class="panel-head">OBRAZ USG <span>' + esc(s.axis) + "</span></div>" +
               '<div class="imgbody">' +
                 '<div class="usg"><button class="usg-img" data-zoom="' + img(s.id, "usg") + '"><img src="' + img(s.id, "usg") +
-                '" alt="Obraz USG: ' + esc(s.title) + '"><span class="zoom-badge">POWIĘKSZ</span></button></div>' +
+                '" alt="Obraz USG: ' + esc(s.title) + '"><span class="zoom-badge" aria-label="Pełny ekran"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span></button></div>' +
                 '<div class="photos">' +
                   '<button data-zoom="' + img(s.id, "glowica") + '"><img src="' + img(s.id, "glowica") + '" alt="Ułożenie głowicy" loading="lazy"></button>' +
                   '<button data-zoom="' + img(s.id, "badajacy") + '"><img src="' + img(s.id, "badajacy") + '" alt="Badający" loading="lazy"></button>' +
