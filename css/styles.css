@@ -266,7 +266,8 @@ mark { background: none; color: var(--yellow); }
 
   .layout {
     display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px;
-    padding: 16px; height: 100vh; height: 100dvh; min-height: 640px;
+    padding: 20px clamp(24px, 4vw, 72px); height: 100vh; height: 100dvh; min-height: 640px;
+    max-width: 1680px; margin: 0 auto;
   }
   .layout > .desk-only { min-height: 0; }
   .layout .menu { height: 100%; overflow-y: auto; }
